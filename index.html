@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I. Világháború Fegyverei - Interaktív Olvasólap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Roboto:wght@300;400;700&display=swap');
+
+        :root {
+            --army-green: #4b5320;
+            --steel: #71797e;
+            --rust: #8b4513;
+            --paper: #f4e4bc;
+        }
+
+        body {
+            background-color: #2c2c2c;
+            color: #333;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .military-font {
+            font-family: 'Special Elite', cursive;
+        }
+
+        .paper-bg {
+            background-color: var(--paper);
+            background-image: radial-gradient(#d4c4a4 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 2px solid #8b7355;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .btn-military {
+            background-color: var(--army-green);
+            color: white;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .btn-military:hover {
+            background-color: #384018;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--steel);
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6368;
+        }
+
+        .btn-active {
+            border-color: var(--rust) !important;
+            background-color: var(--rust) !important;
+        }
+
+        .modal-overlay {
+            background-color: rgba(0,0,0,0.85);
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-correct { border-left: 5px solid #166534; background-color: #dcfce7; }
+        .feedback-wrong { border-left: 5px solid #991b1b; background-color: #fee2e2; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- HEADER -->
+        <header class="text-center mb-8 bg-stone-800 p-6 rounded-lg border-b-4 border-amber-900 shadow-xl">
+            <h1 class="military-font text-3xl md:text-5xl text-amber-500 mb-2">ELSŐ VILÁGHÁBORÚ FEGYVEREI</h1>
+            <div class="flex flex-col md:flex-row justify-between items-center text-gray-300 italic px-4">
+                <span>Interaktív olvasólap 14 éveseknek</span>
+                <button id="nav-reset-btn" onclick="location.reload()" class="hidden mt-2 md:mt-0 text-xs bg-amber-900/50 hover:bg-amber-800 px-3 py-1 rounded border border-amber-700 transition">
+                    ↻ ÚJ KÜLDETÉS INDÍTÁSA
+                </button>
+            </div>
+        </header>
+
+        <!-- CONFIGURATION SELECTION -->
+        <div id="setup-screen" class="paper-bg p-6 rounded-lg mb-8">
+            <h2 class="military-font text-xl mb-4 border-b border-stone-400 pb-2">BEVETÉSI PARAMÉTEREK</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Text Type -->
+                <section>
+                    <label class="block font-bold mb-2">Szövegtípus:</label>
+                    <div class="space-y-2">
+                        <button onclick="selectType('experience', this)" class="type-btn w-full text-left p-2 rounded border border-stone-400 hover:bg-stone-200">
+                            <strong>Élményszerző:</strong> Érzelmi bevonás, történetmesélés.
+                        </button>
+                        <button onclick="selectType('explanatory', this)" class="type-btn w-full text-left p-2 rounded border border-stone-400 hover:bg-stone-200">
+                            <strong>Magyarázó:</strong> Tárgyszerű, ismeretközlő tájékoztatás.
+                        </button>
+                        <button onclick="selectType('data', this)" class="type-btn w-full text-left p-2 rounded border border-stone-400 hover:bg-stone-200">
+                            <strong>Adatközlő:</strong> Adatok, számok, technikai paraméterek.
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Difficulty -->
+                <section>
+                    <label class="block font-bold mb-2">Nehézségi szint:</label>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="selectDifficulty('infantry', this)" class="diff-btn w-full p-2 rounded border border-stone-400 hover:bg-stone-200 flex justify-between items-center">
+                            <span>Gyalogos (Alapszint)</span>
+                            <span class="text-xs bg-stone-300 px-2 rounded">OKM 1-2</span>
+                        </button>
+                        <button onclick="selectDifficulty('warship', this)" class="diff-btn w-full p-2 rounded border border-stone-400 hover:bg-stone-200 flex justify-between items-center">
+                            <span>Hadihajó (Középszint)</span>
+                            <span class="text-xs bg-stone-300 px-2 rounded">OKM 3-4</span>
+                        </button>
+                        <button onclick="selectDifficulty('fighter', this)" class="diff-btn w-full p-2 rounded border border-stone-400 hover:bg-stone-200 flex justify-between items-center">
+                            <span>Vadászrepülő (Magas szint)</span>
+                            <span class="text-xs bg-stone-300 px-2 rounded">OKM 5-7</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="startApp()" id="start-btn" class="btn-military px-8 py-3 rounded-full font-bold opacity-50 cursor-not-allowed" disabled>
+                    KÜLDETÉS INDÍTÁSA
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div id="content-screen" class="hidden space-y-8">
+            <div class="paper-bg p-8 rounded-lg relative overflow-hidden">
+                <h2 id="text-title" class="military-font text-2xl mb-6 text-amber-900 border-b-2 border-amber-800">Cím betöltése...</h2>
+                <div id="text-body" class="leading-relaxed text-lg space-y-4 text-justify">
+                </div>
+            </div>
+
+            <div id="questions-container" class="space-y-6">
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 pb-12">
+                <button onclick="finalizeEvaluation()" class="btn-military px-10 py-4 rounded-lg font-bold text-xl shadow-lg border-2 border-white order-1 sm:order-2">
+                    ÖSSZESÍTETT ELLENŐRZÉS
+                </button>
+                <button onclick="location.reload()" class="btn-secondary px-6 py-4 rounded-lg font-bold text-lg shadow-md order-2 sm:order-1">
+                    VISSZA A STARTRA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="result-modal" class="modal-overlay">
+        <div class="bg-white p-8 rounded-xl max-w-md w-full shadow-2xl border-4 border-stone-800">
+            <h2 class="military-font text-2xl text-center mb-4 text-stone-800">KÜLDETÉSI JELENTÉS</h2>
+            <div class="space-y-4 text-center">
+                <div class="text-5xl font-bold text-amber-600" id="final-score">0 / 5</div>
+                <div class="text-xl font-bold" id="final-percent">0%</div>
+                <div id="final-encouragement" class="text-lg font-bold text-army-green py-2 italic"></div>
+                <div id="final-message" class="p-4 bg-stone-100 rounded text-stone-700 text-sm">
+                    A részletes válaszelemzéseket a feladatok alatt találod meg.
+                </div>
+                <button onclick="closeModal()" class="w-full btn-secondary py-2 rounded font-bold">VÁLASZOK ÁTTEKINTÉSE</button>
+                <button onclick="location.reload()" class="w-full btn-military py-3 rounded mt-2 font-bold">ÚJ KÜLDETÉS INDÍTÁSA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const contentData = {
+            experience: {
+                infantry: {
+                    title: "Napló a lövészárokból (1916)",
+                    text: "A sár térdig ért, a levegőben pedig a puskapor és a nedves föld szaga keveredett. Mikor elhangzott a sípszó, kimásztunk a peremre. Ott láttuk meg az első harckocsikat: hatalmas, zörgő acélszörnyetegek voltak. Hans bajtársam csak annyit suttogott: 'Istenem, ez már nem a mi háborúnk, ez a gépeké'.",
+                    questions: [
+                        { q: "Milyen szag keveredett a levegőben?", a: ["Dohány", "Puskapor és sár", "Égett olaj", "Virágillat"], correct: 1, reason: "A szöveg szerint puskapor és nedves föld szaga terjengett." },
+                        { q: "Ki volt a naplóíró bajtársa?", a: ["Peter", "Hans", "Franz", "Karl"], correct: 1, reason: "A szöveg megnevezi Hansot." },
+                        { q: "Milyen állapotú volt a talaj?", a: ["Száraz", "Térdig érő sár", "Fagyott", "Betonozott"], correct: 1, reason: "A leírás szerint a sár térdig ért." },
+                        { q: "Milyen érzelmet fejez ki Hans mondata?", a: ["Lelkesedés", "Tehetetlenség", "Öröm", "Unalom"], correct: 1, reason: "A gépek háborúja az emberi tehetetlenségre utal." },
+                        { q: "Mire utal az 'acélszörnyeteg' kifejezés?", a: ["Sárkányokra", "Harckocsikra", "Repülőkre", "Ágyúkra"], correct: 1, reason: "A katonák így hívták az első, ijesztő tankokat." }
+                    ]
+                },
+                warship: {
+                    title: "A mélység fogságában - Az U-21 fedélzetén",
+                    text: "A tengeralattjáró belsejében a levegő elviselhetetlenül forró és állott volt, átjárta a gázolaj és az izzadtság szaga. 28-an szorongtunk az U-21 szűk fémhengerében, mélyen az Északi-tenger hideg hullámai alatt. A motorok halk duruzsolása hirtelen elhallgatott. A kapitány a periszkóphoz hajolt, az arca az üvegre tapadt, majd suttogva parancsot adott: 'Egyes torpedóvető cső, élesítve! Tűz!'. A robbanást nem hallottuk a vastag vízréteg miatt, csak a hajótest rázkódását éreztük. Egy örökkévalóságnak tűnt a csend, mire tudatosult bennünk: valahol ott fent egy brit cirkáló épp a hullámsírba merül.",
+                    questions: [
+                        { q: "Melyik tengeralattjáró fedélzetén játszódik a történet?", a: ["U-10", "U-21", "U-50", "U-100"], correct: 1, reason: "A szöveg az U-21-es jelzést említi." },
+                        { q: "Milyen tengeren járnak?", a: ["Földközi-tenger", "Fekete-tenger", "Északi-tenger", "Atlanti-óceán"], correct: 2, reason: "A szöveg az Északi-tengert jelöli meg helyszínként." },
+                        { q: "Miért nem hallották a robbanást a katonák?", a: ["Mert túl messze volt", "A vastag vízréteg elnyelte a zajt", "Mert be volt dugva a fülük", "Nem robbant fel a torpedó"], correct: 1, reason: "A szöveg szerint a vízréteg miatt nem hallották a zajt." },
+                        { q: "Milyen eszközön keresztül figyelte a kapitány az ellenséget?", a: ["Radaron", "Szonáron", "Periszkópon", "Lőrésen"], correct: 2, reason: "A tengeralattjárón a periszkóp volt a szem." },
+                        { q: "Milyen illatok uralkodtak a hajó belsejében?", a: ["Gázolaj és izzadtság", "Friss tengeri levegő", "Sült hús", "Puskapor"], correct: 0, reason: "A gázolaj és izzadtság szaga volt jellemző a belső térre." }
+                    ]
+                },
+                fighter: {
+                    title: "Párbaj a felhők felett - 1917",
+                    text: "1917 áprilisa volt, a 'véres április'. A szél vadul süvített a kétfedelű Albatros gépem feszülő szárnyai között, miközben 3000 méter magasan cirkáltam. Alattam a Somme-menti lövészárkok cikcakos vonala tűnt fel a füstben. Hirtelen egy vörös Fokker Triplan tűnt fel a hátam mögött. Meghúztam a ravaszt, a gépfegyverem kattogni kezdett, de a dermesztő magassági hideg miatt a szerkezet elakadt. A pilótafülkében csak a motorolaj émelyítő szaga és a torkomban lüktető halálfélelem volt jelen. Ebben a magasságban nem voltak fedezéket nyújtó árkok, csak a tiszta, vakító égbolt és a biztos zuhanás tudata.",
+                    questions: [
+                        { q: "Melyik évben és hónapban játszódik a jelenet?", a: ["1914 augusztus", "1916 május", "1917 április", "1918 november"], correct: 2, reason: "A szöveg 1917 áprilisát említi." },
+                        { q: "Milyen típusú repülőgépet vezet a narrátor?", a: ["Fokker", "Albatros", "Sopwith", "Zeppelin"], correct: 1, reason: "A szöveg szerint egy Albatros gépben ül." },
+                        { q: "Mi történt a gépfegyverrel a harc közben?", a: ["Kifogyott", "Elakadt a hideg miatt", "Lelőtték a csövét", "Beszorult egy hüvely"], correct: 1, reason: "A magassági hideg fagyasztotta le a fegyvert." },
+                        { q: "Melyik folyó menti frontvonal látszott a magasból?", a: ["Duna", "Rajna", "Somme", "Szajna"], correct: 2, reason: "A Somme-menti lövészárkokról van szó." },
+                        { q: "Milyen magasságban repül a gép?", a: ["500 méter", "1000 méter", "3000 méter", "10000 méter"], correct: 2, reason: "A szöveg 3000 méteres magasságot említ." }
+                    ]
+                }
+            },
+            explanatory: {
+                infantry: {
+                    title: "A gáztámadások története",
+                    text: "1915 áprilisában Ypres-nél alkalmaztak először tömegesen klórgázt a német csapatok. Ez a gáz sűrűbb a levegőnél, így lassan hömpölyögve megül a lövészárkok mélyén. Belélegezve vízzel érintkezve sósavat képez, ami roncsolja a tüdőt. A védekezés kezdetben primitív volt (nedves rongyok), később megjelentek a gázálarcok.",
+                    questions: [
+                        { q: "Hol volt az első nagy gáztámadás?", a: ["Verdun", "Ypres", "Párizs", "London"], correct: 1, reason: "Ypres az első sikeres tömeges gázbevetés helyszíne." },
+                        { q: "Miért veszélyes a klórgáz a lövészárokban?", a: ["Mert robban", "Mert leülepszik a mélyedésekben", "Mert láthatatlan", "Mert eloltja a tüzet"], correct: 1, reason: "Fizikai tulajdonsága miatt a mélyedésekben gyűlik össze." },
+                        { q: "Mivel védekeztek legelőször?", a: ["Pajzzsal", "Nedves rongyokkal", "Gázálarccal", "Sisakokkal"], correct: 1, reason: "Kezdetben csak nedves anyagokat tettek az arcuk elé." },
+                        { q: "Melyik szervet támadja leginkább a klórgáz?", a: ["Szív", "Vese", "Tüdő", "Máj"], correct: 2, reason: "A légzőszerveket pusztítja." },
+                        { q: "Melyik évben vetették be először tömegesen?", a: ["1914", "1915", "1916", "1918"], correct: 1, reason: "A szöveg 1915 áprilisát jelöli meg." }
+                    ]
+                },
+                warship: {
+                    title: "A jyllandi csata stratégiája",
+                    text: "Az 1916-os jyllandi csata volt a világháború legnagyobb tengeri összecsapása. A brit 'Grand Fleet' 151 hajója és a német 'High Seas Fleet' 99 egysége feszült egymásnak. A hadviselés alapját a 'Dreadnought' típusú nehéz csatahajók adták, vastag acélpáncélzattal és 30,5 cm-es ágyúkkal. Bár a britek több hajót vesztettek, a német flotta visszavonult és a háború végéig tengeri blokád alatt maradt, elvágva az utánpótlástól.",
+                    questions: [
+                        { q: "Hány hajóval rendelkezett a brit flotta a csatában?", a: ["99", "120", "151", "200"], correct: 2, reason: "A szöveg szerint 151 brit hajó volt jelen." },
+                        { q: "Milyen típusú hajók voltak a flotta fő ereje?", a: ["Torpedónaszádok", "Dreadnoughtok", "Tengeralattjárók", "Anyahajók"], correct: 1, reason: "A korszak meghatározó hajótípusa a Dreadnought volt." },
+                        { q: "Mi lett a csata stratégiai következménye?", a: ["Német győzelem", "A német flotta blokád alatt maradt", "Brit megsemmisülés", "A tenger felszabadult"], correct: 1, reason: "A német flotta bázisaira szorult." },
+                        { q: "Mekkora volt a főágyúk űrmérete?", a: ["10 cm", "20 cm", "30,5 cm", "50 cm"], correct: 2, reason: "30,5 cm-es ágyúkkal voltak felszerelve." },
+                        { q: "Melyik évben zajlott le a csata?", a: ["1914", "1915", "1916", "1917"], correct: 2, reason: "1916-ban volt a jyllandi ütközet." }
+                    ]
+                },
+                fighter: {
+                    title: "A légi fölény és a technikai áttörés",
+                    text: "A repülés 1915-ben változott meg, amikor Anthony Fokker kifejlesztette a szinkronizált géppuskát. Ez lehetővé tette a tüzelést közvetlenül előre a légcsavaron keresztül, anélkül, hogy kárt tenne benne. Ez vezetett az 'ász' pilóták kultuszához. A légi fölény kulcsfontosságúvá vált: aki uralta az eget, az pontosan látta az ellenséges tüzérség elhelyezkedését, míg az ellenfél vak maradt. 1918-ra a repülés önálló haderőnemmé vált, specializált vadászszázadokkal (pl. Jasta 11).",
+                    questions: [
+                        { q: "Ki fejlesztette ki a szinkronizált géppuskát?", a: ["Richthofen", "Anthony Fokker", "Sopwith", "Wright"], correct: 1, reason: "Fokker mérnöki zsenije tette lehetővé a szinkronizált lövést." },
+                        { q: "Miért volt fontos a légi fölény?", a: ["Mert szép volt", "Mert látták az ellenséges tüzérséget", "Mert gyorsabb volt a posta", "Mert így nem esett az eső"], correct: 1, reason: "A felderítési előny döntő volt a tüzérségnek." },
+                        { q: "Milyen új egységek jöttek létre 1918-ra?", a: ["Lovasság", "Specializált vadászszázadok", "Tengerészgyalogság", "Páncélosok"], correct: 1, reason: "A légi hadviselés szakosodott egységeket szült." } ,
+                        { q: "Melyik híres egységet említi a szöveg?", a: ["Red Bulls", "Jasta 11", "Air Force One", "Blue Angels"], correct: 1, reason: "A Jasta 11 a híres német vadászszázad volt." },
+                        { q: "Hogyan tüzelt a szinkronizált géppuska?", a: ["Hátrafelé", "Oldalra", "A légcsavaron keresztül előre", "Felfelé"], correct: 2, reason: "A légcsavar forgásával hangolták össze a lövéseket." }
+                    ]
+                }
+            },
+            data: {
+                infantry: {
+                    title: "Gyalogos arzenál adatai",
+                    text: "Mauser 98 (Német): 5 töltényes tár, 800m lőtáv. Lee-Enfield (Brit): 10 töltényes tár, 900m lőtáv. Maxim MG 08 géppuska: 500 lövés/perc, 62kg össztömeg. Somme-i csata (1916): Napi 1 millió kilőtt tüzérségi lövedék a csúcspontokon.",
+                    questions: [
+                        { q: "Hány töltényes volt a Lee-Enfield tára?", a: ["5", "10", "20", "1"], correct: 1, reason: "A brit puska kétszer annyi lőszert fogadott be, mint a német." },
+                        { q: "Milyen nehéz volt a Maxim géppuska állvánnyal?", a: ["10kg", "30kg", "62kg", "100kg"], correct: 2, reason: "A súlya miatt fix pozíciókba szánták." },
+                        { q: "Melyik évben volt a Somme-i csata?", a: ["1914", "1915", "1916", "1918"], correct: 2, reason: "1916-ban volt a háború egyik legvéresebb ütközete." },
+                        { q: "Mekkora a Mauser lőtávja?", a: ["100m", "500m", "800m", "2000m"], correct: 2, reason: "A német alapfegyver 800 méterig volt hatásos." },
+                        { q: "Hány lövést tudott leadni a géppuska percenként?", a: ["100", "500", "1000", "50"], correct: 1, reason: "500 lövés/perc volt az elméleti tűzgyorsaság." }
+                    ]
+                },
+                warship: {
+                    title: "Tengeri flotta műszaki adatai",
+                    text: "HMS Dreadnought (1906): 18 110 tonna vízkiszorítás. 10db 305mm-es ágyú. Sebesség: 21 csomó. U-Boot (Német): 15 000 km hatótávolság felszínen. 50 méter max. merülési mélység. Torpedó: 160kg TNT robbanófej.",
+                    questions: [
+                        { q: "Mekkora volt a Dreadnought vízkiszorítása?", a: ["5000t", "18 110t", "50 000t", "10 000t"], correct: 1, reason: "Hatalmas tömegű acélszerkezet volt." },
+                        { q: "Mekkora volt a torpedó robbanófeje?", a: ["10kg", "50kg", "160kg", "500kg"], correct: 2, reason: "160kg TNT elég volt egy nagyobb hajó megrongálásához." },
+                        { q: "Hány csomóval haladt a csatahajó?", a: ["10", "21", "35", "50"], correct: 1, reason: "21 csomó volt a standard sebessége." },
+                        { q: "Milyen mélyre tudott merülni az akkori tengeralattjáró?", a: ["10m", "50m", "200m", "1000m"], correct: 1, reason: "Akkoriban 50 méter volt a biztonságos határ." },
+                        { q: "Mekkora ágyúi voltak a Dreadnoughtnak?", a: ["100mm", "305mm", "500mm", "75mm"], correct: 1, reason: "A 305mm-es kaliber nehéztüzérségnek számított." }
+                    ]
+                },
+                fighter: {
+                    title: "Légi arzenál és harci teljesítmény-mutatók",
+                    text: "Fokker Dr.I Triplan (Német): Súly: 406 kg (üresen), 586 kg (felszállótömeg). Motor: Oberursel UR.II 9 hengeres léghűtéses forgómotor, 110 LE (82 kW). Üzemanyagtartály: 94 liter, ami kb. 1,5 óra repülésre volt elegendő. Emelkedési sebesség: 5,7 m/s; 1000 méterre 2 perc 54 másodperc, 3000 méterre 10 perc 12 másodperc alatt ért fel. Fegyverzet: 2 darab 7,92 mm-es Spandau MG 08/15 géppuska szinkronizált tüzeléssel.\n\nSopwith Camel (Brit): Szárnyfesztávolság: 8,53 m. Hossz: 5,71 m. Motor: Clerget 9B 9 hengeres forgómotor, 130 LE (97 kW). Maximális sebesség: 185 km/h tengerszinten, 113 km/h 3000 méteren. Hatótávolság: 485 km. Fegyverzet: 2 darab .303 hüvelykes Vickers géppuska.\n\nVeszteségi statisztikák (1917): A 'véres április' során a brit Royal Flying Corps 245 repülőgépet vesztett el, és 211 pilóta esett el vagy tűnt el a harcokban. Egy átlagos új pilóta várható élettartama a fronton ekkor mindössze 11 nap volt.\n\nÁsz pilóta rekordok: \n1. Manfred von Richthofen (Vörös Báró): 80 igazolt légi győzelem (haláláig: 1918. április 21.).\n2. René Fonck (Francia): 75 igazolt légi győzelem (a háború legsikeresebb szövetséges pilótája).\n3. Edward 'Mick' Mannock (Brit): 61-73 közötti győzelem (pontos adatok vitatottak).",
+                    questions: [
+                        { q: "Melyik motor hajtotta a Fokker Dr.I vadászgépet?", a: ["Clerget 9B", "Oberursel UR.II", "Vickers V8", "Daimler-Benz"], correct: 1, reason: "A szöveg az Oberursel UR.II 110 LE-s motort nevezi meg a Fokkernél." },
+                        { q: "Mennyi volt egy átlagos brit pilóta várható élettartama 1917 áprilisában?", a: ["3 hónap", "30 nap", "11 nap", "Egy év"], correct: 2, reason: "A statisztika szerint tragikusan kevés, mindössce 11 nap volt az élettartam." },
+                        { q: "Mekkora volt a Sopwith Camel maximális sebessége tengerszinten?", a: ["113 km/h", "185 km/h", "245 km/h", "485 km/h"], correct: 1, reason: "A brit gép tengerszinten 185 km/h sebességre volt képes." },
+                        { q: "Mennyi idő alatt emelkedett a Fokker 1000 méter magasságba?", a: ["1 perc", "2 perc 54 másodperc", "10 perc 12 másodperc", "30 másodperc"], correct: 1, reason: "A technikai adatok szerint 2 perc 54 másodperc alatt érte el az 1 km-es magasságot." },
+                        { q: "Hány igazolt győzelemmel zárt a Vörös Báró?", a: ["75", "80", "61", "245"], correct: 1, reason: "Manfred von Richthofen 80 igazolt légi győzelmet aratott." }
+                    ]
+                }
+            }
+        };
+
+        let selectedType = null;
+        let selectedDifficulty = null;
+        let currentContent = null;
+        let userAnswers = {};
+
+        function selectType(type, btn) {
+            selectedType = type;
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('btn-active'));
+            btn.classList.add('btn-active');
+            checkReady();
+        }
+
+        function selectDifficulty(diff, btn) {
+            selectedDifficulty = diff;
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('btn-active'));
+            btn.classList.add('btn-active');
+            checkReady();
+        }
+
+        function checkReady() {
+            const btn = document.getElementById('start-btn');
+            if (selectedType && selectedDifficulty) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function startApp() {
+            currentContent = contentData[selectedType][selectedDifficulty];
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('content-screen').classList.remove('hidden');
+            document.getElementById('nav-reset-btn').classList.remove('hidden');
+            
+            document.getElementById('text-title').innerText = currentContent.title;
+            document.getElementById('text-body').innerHTML = currentContent.text.split('\n').map(p => p.trim() ? `<p class="mb-4">${p.replace(/\n/g, '<br>')}</p>` : '').join('');
+            
+            renderQuestions();
+            window.scrollTo(0, 0);
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            userAnswers = {};
+
+            currentContent.questions.forEach((q, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'paper-bg p-6 rounded-lg shadow-md border-l-4 border-stone-600';
+                let optionsHtml = q.a.map((opt, i) => `
+                    <label class="flex items-center space-x-3 p-2 hover:bg-stone-200 rounded cursor-pointer">
+                        <input type="radio" name="q${index}" value="${i}" onchange="userAnswers[${index}]=${i}">
+                        <span>${opt}</span>
+                    </label>
+                `).join('');
+                qDiv.innerHTML = `<p class="font-bold mb-4">${index + 1}. ${q.q}</p><div>${optionsHtml}</div><div id="feedback-${index}" class="mt-4 p-3 hidden rounded text-sm"></div>`;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function finalizeEvaluation() {
+            let score = 0;
+            currentContent.questions.forEach((q, i) => {
+                const feedbackDiv = document.getElementById(`feedback-${i}`);
+                feedbackDiv.classList.remove('hidden', 'feedback-correct', 'feedback-wrong');
+                if (userAnswers[i] === q.correct) {
+                    score += 1;
+                    feedbackDiv.classList.add('feedback-correct');
+                    feedbackDiv.innerHTML = `<strong>Helyes!</strong> ${q.reason}`;
+                } else {
+                    feedbackDiv.classList.add('feedback-wrong');
+                    feedbackDiv.innerHTML = `<strong>Sajnos nem...</strong> ${q.reason}`;
+                }
+            });
+
+            const percent = Math.round((score/5)*100);
+            let encouragement = "";
+
+            if (percent === 100) encouragement = "Tökéletes küldetés, igazi tábornok vagy!";
+            else if (percent >= 80) encouragement = "Kiváló stratégiai érzék, majdnem hibátlan!";
+            else if (percent >= 60) encouragement = "Szép munka, jó úton haladsz a szakértelem felé!";
+            else if (percent >= 40) encouragement = "Nem rossz, de érdemes még egyszer átolvasni a jelentést!";
+            else encouragement = "A kitartás meghozza a gyümölcsét, próbáld újra bátran!";
+
+            document.getElementById('final-score').innerText = `${score} / 5`;
+            document.getElementById('final-percent').innerText = `${percent}%`;
+            document.getElementById('final-encouragement').innerText = encouragement;
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+            window.scrollTo({ top: document.getElementById('questions-container').offsetTop, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
